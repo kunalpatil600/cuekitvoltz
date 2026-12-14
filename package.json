@@ -58,6 +58,14 @@
     "hear": "node bin/cuekitvoltz.mjs hear",
     "voice:setup": "node bin/cuekitvoltz.mjs download voice chatterbox",
     "gl-probe": "node scripts/gl-probe.mjs",
+    "blender": "node scripts/blender.mjs",
+    "neon": "engine/run.sh",
+    "asset": "node scripts/asset.mjs",
+    "web-asset": "node scripts/web-asset.mjs",
+    "film-gate": "node scripts/film-gate.mjs",
+    "pacing": "node scripts/pacing.mjs",
+    "clip-qa": "node scripts/clip-qa.mjs",
+    "review-frames": "node scripts/review-frames.mjs",
     "prepack": "npm run build"
   },
   "peerDependencies": {

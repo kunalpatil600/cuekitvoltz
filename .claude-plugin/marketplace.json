@@ -1,6 +1,6 @@
 {
   "name": "cuekitvoltz",
-  "description": "The cuekitvoltz Claude Code skills for Remotion videos.",
+  "description": "The cuekitvoltz Claude Code skills and agents for Remotion videos and 3D (Blender, neon, Sculta).",
   "owner": {
     "name": "Kunal"
   },
@@ -8,7 +8,7 @@
     {
       "name": "cuekitvoltz",
       "source": "./",
-      "description": "Motion director, voice director and video QA skills for Remotion videos built on the cuekitvoltz kit."
+      "description": "Motion, voice and QA skills for Remotion, plus Blender, neon C++ path tracer and Sculta prop skills, and researcher / video-critic agents."
     }
   ]
 }

@@ -1,10 +1,21 @@
 {
   "name": "cuekitvoltz",
-  "version": "0.1.0",
-  "description": "Claude Code skills for studio-grade Remotion videos with the cuekitvoltz kit: a motion director, a voice director and video QA.",
+  "version": "0.2.0",
+  "description": "Claude Code skills and agents for a video + 3D studio: Remotion (motion director, voice director, video QA), Blender shots and city rebuilds, the neon C++/CUDA path tracer, and Sculta props.",
   "author": {
     "name": "Kunal"
   },
   "license": "MIT",
-  "keywords": ["remotion", "video", "motion-design", "voice-over", "qa"]
+  "keywords": [
+    "remotion",
+    "video",
+    "motion-design",
+    "voice-over",
+    "qa",
+    "blender",
+    "path-tracing",
+    "cuda",
+    "procedural",
+    "3d"
+  ]
 }
