@@ -43,3 +43,19 @@ following, each under its own license.
   person's voice was used or cloned.
 - `voice/refs/ref-af_heart.wav` is a clip of Kokoro's `af_heart` voice. It prompts the `cb-heart`
   Chatterbox voice.
+
+## 3D tools (repo only, not in the npm package)
+
+| Project | License | Note |
+|---|---|---|
+| [Blender](https://www.blender.org) | GPL-2.0-or-later | installed by you; `blender/render.py` runs inside it as a script. Renders you make are yours. |
+| [NVIDIA OptiX](https://developer.nvidia.com/optix) 9.1 headers | NVIDIA SDK License | cloned by you into `engine/third_party/optix` (git-ignored), not redistributed; the runtime ships with the NVIDIA driver |
+| [CUDA Toolkit](https://developer.nvidia.com/cuda-toolkit) | NVIDIA EULA | installed by you |
+| [Sculta](https://github.com/wrong-nebula/sculta) | GPL-3.0 | optional external CLI for props; not bundled and no code copied |
+| [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) | SIL OFL 1.1 | optional, downloaded by you to regenerate `engine/assets/signs/` |
+| [ambientCG](https://ambientcg.com) textures | CC0 | downloaded by `engine/tools/get-textures.sh` / `npm run web-asset` into `assets/library/` (git-ignored) |
+| [Poly Haven](https://polyhaven.com) HDRIs and models | CC0 | downloaded by `npm run asset` into `assets/library/` |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) data | ODbL | fetched per project by `blender/props/city.py` users; credit "© OpenStreetMap contributors" |
+| "Sports Car Concept" by VertaScan (Sketchfab) | CC BY 4.0 | optional, not bundled; the neon car scenes use it if you download it, else a code-built car |
+
+`engine/assets/signs/*.png` were generated for this project with invented names and are MIT like the rest.

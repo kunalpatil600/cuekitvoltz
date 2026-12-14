@@ -9,9 +9,6 @@ import path from 'node:path';
 import { contrast, luminance, mix, parseHex, readable, rgba, swatch } from './color.mjs';
 import { ask, choose, confirm, interactive } from './prompt.mjs';
 import { KIT_DIR, THEMES_DIR, fail, readConfig, rel, takeFrom, writeConfig } from './project.mjs';
-import { createRequire } from 'module';
-
-const require = createRequire(import.meta.url);
 
 export const PRESETS = {
   sand: { label: 'Sand', hint: 'warm brown, sand and copper', colors: { bg: '#3A2C1F', surface: '#5B4632', text: '#F4D9A0', accent: '#C8792C' }, fonts: 'editorial' },

@@ -46,8 +46,8 @@
     "node": ">=20.11"
   },
   "scripts": {
-    "dev": "node init && remotion studio",
-    "build": "node init && node scripts/build.mjs",
+    "dev": "remotion studio",
+    "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "kit:check": "node scripts/kit-check.mjs",
     "test:themes": "node scripts/smoke-themes.mjs",
@@ -58,6 +58,14 @@
     "hear": "node bin/cuekitvoltz.mjs hear",
     "voice:setup": "node bin/cuekitvoltz.mjs download voice chatterbox",
     "gl-probe": "node scripts/gl-probe.mjs",
+    "blender": "node scripts/blender.mjs",
+    "neon": "engine/run.sh",
+    "asset": "node scripts/asset.mjs",
+    "web-asset": "node scripts/web-asset.mjs",
+    "film-gate": "node scripts/film-gate.mjs",
+    "pacing": "node scripts/pacing.mjs",
+    "clip-qa": "node scripts/clip-qa.mjs",
+    "review-frames": "node scripts/review-frames.mjs",
     "prepack": "npm run build"
   },
   "peerDependencies": {
@@ -89,10 +97,8 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.170.0",
-    "dotenv": "^8.2.0",
     "esbuild": "0.28.1",
     "lucide": "1.48.0",
-    "node-fetch": "^3.3.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.535",
