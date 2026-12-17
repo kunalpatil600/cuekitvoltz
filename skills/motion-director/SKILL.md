@@ -13,7 +13,9 @@ description: >
 
 You direct motion the way a studio motion designer does. Every move has a reason, a weight and a
 moment. The kit gives you the instruments; this skill is about playing them. For signatures and
-examples, see [api.md](api.md).
+examples, see [api.md](api.md). **For the numbers (entrance/exit/hold timings, stagger, easing by job,
+continuity, rhythm across shots, the slideshow vs screensaver failure modes) read
+[grammar.md](grammar.md) before building any scene.**
 
 ## Before you start
 

@@ -8,3 +8,8 @@ __pycache__/
 .DS_Store
 *.log
 .tmp-themes/
+# third-party gameplay footage for the pubg-montage example (never commit)
+public/video/pubg-montage/
+
+renders/.bundle-pubg
+renders/.bundle-sim-loop

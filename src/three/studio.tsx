@@ -1,17 +1,27 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useThree } from '@react-three/fiber';
+import { cancelRender, continueRender, delayRender } from 'remotion';
 import * as THREE from 'three';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import type { V3 } from '../world/iso/project';
 import { DEG, num, useMotion3D } from './time';
 import type { N } from './time';
 
-// Procedural photo studios: emissive softboxes baked into an environment map (PMREM), plus a
-// shadow-casting key light and an invisible floor that only catches shadows. No HDR downloads,
-// so renders stay offline and identical on every machine.
+// Photo studios: emissive softboxes baked into an environment map (PMREM), or a real HDRI (an
+// equirectangular .hdr, e.g. a CC0 one from Poly Haven), plus a shadow-casting key light and an
+// invisible floor that only catches shadows. The procedural presets need no downloads.
 
 type Panel = { color: string; power: number; at: V3; size: [number, number] };
 type Light = { at: V3; color: string; power: number };
-export type StudioSpec = { panels: Panel[]; key: Light; rim?: Light; bg?: string };
+export type PanelStudio = { panels: Panel[]; key: Light; rim?: Light; bg?: string };
+/**
+ * A real environment: `hdri` is the URL of an equirectangular .hdr (pass it through staticFile in your
+ * video). It lights and reflects everything; `key` adds a shadow-casting sun/softbox on top (no key = no
+ * cast shadows). `background` also shows the HDRI behind the scene, softened by `backgroundBlur` (0–1).
+ */
+export type HdriStudio = { hdri: string; key?: Light; rim?: Light; background?: boolean; backgroundBlur?: number };
+export type StudioSpec = PanelStudio | HdriStudio;
+const isHdri = (s: StudioSpec): s is HdriStudio => 'hdri' in s;
 
 export const studios = {
   /** neutral product studio: big overhead softbox, two strips, soft front fill */
@@ -107,11 +117,11 @@ export const studios = {
     ],
     key: { at: [-3, 8, 3], color: '#FFFFFF', power: 1.2 },
   },
-} satisfies Record<string, StudioSpec>;
+} satisfies Record<string, PanelStudio>;
 
 export type StudioName = keyof typeof studios;
 
-const bakeEnvironment = (gl: THREE.WebGLRenderer, spec: StudioSpec) => {
+const bakeEnvironment = (gl: THREE.WebGLRenderer, spec: PanelStudio) => {
   const room = new THREE.Scene();
   room.background = new THREE.Color(spec.bg ?? '#050508');
   const geos: THREE.BufferGeometry[] = [];
@@ -152,19 +162,71 @@ export type StudioProps = {
   spin?: N;
 };
 
+/** Loads an .hdr once per URL; holds the render until it's in. */
+const hdrCache = new Map<string, Promise<THREE.DataTexture>>();
+const loadHdr = (url: string) => {
+  let p = hdrCache.get(url);
+  if (!p) {
+    p = new RGBELoader().loadAsync(url).then((t) => {
+      t.mapping = THREE.EquirectangularReflectionMapping;
+      return t;
+    });
+    hdrCache.set(url, p);
+  }
+  return p;
+};
+const useHdr = (url: string | null) => {
+  const [tex, setTex] = useState<{ url: string; t: THREE.DataTexture } | null>(null);
+  const [handle] = useState(() => ({ id: url ? delayRender(`HDRI ${url}`) : null }));
+  useEffect(() => {
+    if (!url) return;
+    let live = true;
+    loadHdr(url).then((t) => live && setTex({ url, t }), (e) => cancelRender(e));
+    return () => {
+      live = false;
+    };
+  }, [url]);
+  return { tex: tex && tex.url === url ? tex.t : null, handle };
+};
+
 export const Studio: React.FC<StudioProps> = ({ preset = 'product', intensity = 1, rotate = 0, floor = 0, shadow = 0.45, shadowArea = 6, level, spin }) => {
-  const { gl, scene } = useThree();
+  const { gl, scene, advance } = useThree();
   const spec: StudioSpec = typeof preset === 'string' ? studios[preset] : preset;
+  const specKey = JSON.stringify(spec);
+  const hdr = useHdr(isHdri(spec) ? spec.hdri : null);
   useLayoutEffect(() => {
-    const env = bakeEnvironment(gl, spec);
+    let env: THREE.WebGLRenderTarget;
+    let bg: THREE.Texture | null = null;
+    if (isHdri(spec)) {
+      if (!hdr.tex) return;
+      const pmrem = new THREE.PMREMGenerator(gl);
+      env = pmrem.fromEquirectangular(hdr.tex);
+      pmrem.dispose();
+      if (spec.background) {
+        bg = hdr.tex;
+        scene.background = bg;
+        scene.backgroundBlurriness = spec.backgroundBlur ?? 0;
+        scene.backgroundIntensity = intensity;
+        scene.backgroundRotation.set(0, rotate * DEG, 0);
+      }
+    } else {
+      env = bakeEnvironment(gl, spec);
+    }
     scene.environment = env.texture;
     scene.environmentIntensity = intensity;
     scene.environmentRotation.set(0, rotate * DEG, 0);
+    if (hdr.handle.id !== null) {
+      advance(0); // the canvas only redraws on frame changes during a render: redraw with the HDRI in
+      continueRender(hdr.handle.id);
+      hdr.handle.id = null;
+    }
     return () => {
       if (scene.environment === env.texture) scene.environment = null;
+      if (bg && scene.background === bg) scene.background = null;
       env.dispose();
     };
-  }, [gl, scene, spec, intensity, rotate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl, scene, specKey, intensity, rotate, hdr.tex, advance]);
 
   const key = useRef<THREE.DirectionalLight>(null);
   const rim = useRef<THREE.DirectionalLight>(null);
@@ -173,7 +235,11 @@ export const Studio: React.FC<StudioProps> = ({ preset = 'product', intensity = 
     const lv = level === undefined ? 1 : num(level, t);
     scene.environmentIntensity = intensity * lv;
     scene.environmentRotation.set(0, (rotate + (spin === undefined ? 0 : num(spin, t))) * DEG, 0);
-    if (key.current) key.current.intensity = spec.key.power * intensity * lv;
+    if (isHdri(spec) && spec.background) {
+      scene.backgroundIntensity = intensity * lv;
+      scene.backgroundRotation.copy(scene.environmentRotation);
+    }
+    if (key.current && spec.key) key.current.intensity = spec.key.power * intensity * lv;
     if (rim.current && spec.rim) rim.current.intensity = spec.rim.power * intensity * lv;
   });
   const turn = (p: V3): V3 => {
@@ -182,12 +248,12 @@ export const Studio: React.FC<StudioProps> = ({ preset = 'product', intensity = 
   };
   return (
     <>
-      <directionalLight
+      {spec.key && <directionalLight
         ref={key} position={turn(spec.key.at)} color={spec.key.color} intensity={spec.key.power * intensity} castShadow
         shadow-mapSize={[2048, 2048]} shadow-radius={10} shadow-blurSamples={16} shadow-bias={-0.0005}
         shadow-camera-left={-shadowArea} shadow-camera-right={shadowArea} shadow-camera-top={shadowArea} shadow-camera-bottom={-shadowArea}
         shadow-camera-near={0.5} shadow-camera-far={40}
-      />
+      />}
       {spec.rim && <directionalLight ref={rim} position={turn(spec.rim.at)} color={spec.rim.color} intensity={spec.rim.power * intensity} />}
       {floor !== false && (
         <mesh rotation-x={-Math.PI / 2} position-y={floor} receiveShadow userData={{ shadow: false }}>

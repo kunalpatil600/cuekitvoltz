@@ -108,12 +108,13 @@ void main() {
 }`;
 
 const OUT_FS = /* glsl */ `
-uniform sampler2D tDiffuse; uniform float aberration; uniform float vignette; uniform float exposure; uniform vec2 res;
+uniform sampler2D tDiffuse; uniform sampler2D tAlpha; uniform float useAlpha; uniform float aberration; uniform float vignette; uniform float exposure; uniform vec2 res;
 varying vec2 vUv;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
   vec2 d = vUv - 0.5;
   vec4 c = texture2D(tDiffuse, vUv);
+  if (useAlpha > 0.5) c.a = texture2D(tAlpha, vUv).a;
   if (aberration > 0.0) {
     vec2 o = d * aberration / max(res.x, res.y) * 8.0;
     c.r = texture2D(tDiffuse, vUv - o).r;
@@ -162,6 +163,7 @@ const makePipeline = (gl: THREE.WebGLRenderer) => {
   const sample = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
   const accum = new THREE.WebGLRenderTarget(w, h, hdr);
   const dofOut = new THREE.WebGLRenderTarget(w, h, hdr);
+  const bloomBuf = new THREE.WebGLRenderTarget(w, h, hdr);
   const depth = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, blending: THREE.NoBlending });
   const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.5, 0.5, 0.9);
@@ -180,17 +182,17 @@ const makePipeline = (gl: THREE.WebGLRenderer) => {
     vertexShader: VS, fragmentShader: DOF_FS, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
   });
   const outMat = new THREE.ShaderMaterial({
-    uniforms: { tDiffuse: { value: null }, aberration: { value: 0 }, vignette: { value: 0 }, exposure: { value: 1 }, res: { value: new THREE.Vector2(w, h) } },
+    uniforms: { tDiffuse: { value: null }, tAlpha: { value: null }, useAlpha: { value: 0 }, aberration: { value: 0 }, vignette: { value: 0 }, exposure: { value: 1 }, res: { value: new THREE.Vector2(w, h) } },
     vertexShader: VS, fragmentShader: OUT_FS, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
   });
   const quad = new FullScreenQuad(accMat);
   const dispose = () => {
-    [sample, accum, dofOut, depth].forEach((t) => t.dispose());
+    [sample, accum, dofOut, bloomBuf, depth].forEach((t) => t.dispose());
     [depthMat, accMat, dofMat, outMat].forEach((m) => m.dispose());
     bloom.dispose();
     quad.dispose();
   };
-  return { w, h, sample, accum, dofOut, depth, depthMat, bloom, accMat, dofMat, outMat, quad, dispose };
+  return { w, h, sample, accum, dofOut, bloomBuf, depth, depthMat, bloom, accMat, dofMat, outMat, quad, dispose };
 };
 
 type PipelineProps = { rig: CameraRig; post: Post3D; samples: number; shutter: number; background: Scene3DProps['background']; reg: Time3DRegistry };
@@ -274,11 +276,24 @@ const Pipeline: React.FC<PipelineProps> = (props) => {
       pipe.bloom.strength = bloom.strength ?? 0.5;
       pipe.bloom.radius = bloom.radius ?? 0.55;
       pipe.bloom.threshold = bloom.threshold ?? 1.4;
-      pipe.bloom.render(gl, pipe.dofOut, pipe.accum, 0, false);
+      if (transparent) {
+        // UnrealBloomPass writes alpha 1 through its blur, which would lay black over the page under a
+        // transparent canvas: bloom a copy, and take the alpha from the image before the bloom
+        pipe.quad.material = pipe.accMat;
+        pipe.accMat.uniforms.tDiffuse.value = pipe.accum.texture;
+        pipe.accMat.uniforms.weight.value = 1;
+        pipe.accMat.blending = THREE.NoBlending;
+        gl.setRenderTarget(pipe.bloomBuf);
+        pipe.quad.render(gl);
+        pipe.bloom.render(gl, pipe.dofOut, pipe.bloomBuf, 0, false);
+      } else {
+        pipe.bloom.render(gl, pipe.dofOut, pipe.accum, 0, false);
+      }
     }
+    const lit = bloom && transparent ? pipe.bloomBuf : pipe.accum;
 
     // 3. depth of field
-    let src = pipe.accum;
+    let src = lit;
     const dof = post.dof;
     if (dof && num(dof.aperture ?? 0, f) > 0) {
       const bg = scene.background;
@@ -293,7 +308,7 @@ const Pipeline: React.FC<PipelineProps> = (props) => {
       const k = Math.min(pipe.w, pipe.h) / 1080;
       const maxBlur = (dof.maxBlur ?? 18) * k;
       const u = pipe.dofMat.uniforms;
-      u.tColor.value = pipe.accum.texture;
+      u.tColor.value = lit.texture;
       u.focus.value = dof.focus === undefined ? state.focus : num(dof.focus, f);
       u.aperture.value = num(dof.aperture ?? 0, f) * k;
       u.maxBlur.value = maxBlur;
@@ -307,6 +322,8 @@ const Pipeline: React.FC<PipelineProps> = (props) => {
     // 4. finish to the canvas
     const u = pipe.outMat.uniforms;
     u.tDiffuse.value = src.texture;
+    u.tAlpha.value = pipe.accum.texture;
+    u.useAlpha.value = bloom && transparent ? 1 : 0;
     u.aberration.value = post.aberration ?? 0;
     u.vignette.value = post.vignette ?? 0;
     u.exposure.value = post.exposure ?? 1;

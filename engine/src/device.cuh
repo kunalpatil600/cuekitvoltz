@@ -83,6 +83,8 @@ __device__ Surf shade(const Dev& D, const Material& M, V3 P, V3 n, float u, floa
             if (h < M.p2 * floorLit) {
                 float k = hash1(bay, fl, 77);
                 V3 c = k < 0.45f ? v3(1.0f, 0.72f, 0.42f) : k < 0.75f ? v3(0.62f, 0.8f, 1.0f) : k < 0.88f ? v3(0.95f, 0.35f, 0.9f) : v3(0.35f, 1.0f, 0.95f);
+                if (M.p3 >= 100.f)   // homely palette (p3 = 100 + seed): warm tungsten, soft white, a few cool tube lights
+                    c = k < 0.55f ? v3(1.0f, 0.66f, 0.36f) : k < 0.85f ? v3(1.0f, 0.88f, 0.7f) : v3(0.78f, 0.9f, 1.0f);
                 float blind = smooth(0.3f, 0.32f, fv) * (hash1(bay, fl, 5) < 0.4f ? 0.5f : 1.f);   // half-drawn blinds
                 s.emit = c * (M.emit.x * (0.4f + 0.9f * hash1(bay, fl, 9)) * (0.35f + 0.65f * blind));
             } else s.emit = v3(0);

@@ -4,6 +4,7 @@ import { ShowcaseEnter, ENTER_DURATION } from './showcase-enter/ShowcaseEnter';
 import { ShowcaseProduct, PRODUCT_DURATION } from './showcase-product/ShowcaseProduct';
 import { ShowcaseKit, KIT_DURATION } from './showcase-kit/ShowcaseKit';
 import { BlackHoleFall, BH_DURATION } from './bh-fall/BlackHoleFall';
+import { SimLoop, SIM_DURATION } from './sim-loop/SimLoop';
 import { RingAd, RING_DURATION, RING_FPS } from './ring-ad/RingAd';
 import { Baseline, BASELINE_DURATION } from './lab/Baseline';
 import { BaselineAfter } from './lab/BaselineAfter';
@@ -32,6 +33,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="showcase-product" component={ShowcaseProduct} durationInFrames={PRODUCT_DURATION} {...vertical} defaultProps={{ music: true }} />
     <Composition id="showcase-kit" component={ShowcaseKit} durationInFrames={KIT_DURATION} {...landscape} defaultProps={{ music: true }} />
     <Composition id="bh-fall" component={BlackHoleFall} durationInFrames={BH_DURATION} {...vertical} defaultProps={{ music: true }} />
+    <Composition id="sim-loop" component={SimLoop} durationInFrames={SIM_DURATION} {...vertical} defaultProps={{ music: true }} />
     <Composition id="ring-ad" component={RingAd} durationInFrames={RING_DURATION} fps={RING_FPS} width={1080} height={1920} defaultProps={{ music: true }} />
 
     {/* Boards and reels, one per module */}

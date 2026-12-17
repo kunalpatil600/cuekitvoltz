@@ -481,5 +481,14 @@ void animate_scene(Scene& S, float t) {
     };
     Camera c = cam_at(t);
     S.cam0 = c; S.cam1 = cam_at(t + 1.f / 48);
+    // NEON_CAM="px,py,pz,tx,ty,tz,vfov[,dx]" overrides the camera (dx = sideways drift in metres over 8 s), e.g. a
+    // high "apartment window" view over the rooftops to the towers
+    if (const char* e = getenv("NEON_CAM")) {
+        float v[8] = {0, 0, 0, 1, 0, 0, 50, 0};
+        sscanf(e, "%f,%f,%f,%f,%f,%f,%f,%f", v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, v + 7);
+        auto at = [&](float tt) { Camera k; float d = v[7] * std::min(std::max(tt / 8.f, 0.f), 1.f);
+            k.pos = {v[0], v[1] + d, v[2]}; k.target = {v[3], v[4] + d, v[5]}; k.vfov = v[6]; k.aperture = 0.f; k.focus = 60; return k; };
+        S.cam0 = at(t); S.cam1 = at(t + 1.f / 48);
+    }
     S.set.time = t;
 }

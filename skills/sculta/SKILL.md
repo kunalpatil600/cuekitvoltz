@@ -9,8 +9,8 @@ Sculta (github.com/wrong-nebula/sculta, v0.4.7, **GPL-3.0**) turns a short scrip
 mesh in milliseconds with ~14 MB RAM and no GPU. We use it as a **separate program** that makes `.glb` files. Rendering
 stays in our tools: its PNG renderer is a grey preview only.
 
-**Status (2026-12-14): integration documented, not yet tested end to end.** On first use, run the checks in
-"First use" and report what broke.
+**Status (2026-12-14): tested end to end on an Apple Silicon Mac** (v0.4.7, checksum OK, a lamp prop -> .glb ->
+Blender render). Not yet tried inside a neon scene: run "First use" step 3 the first time.
 
 ## Which tool makes what
 

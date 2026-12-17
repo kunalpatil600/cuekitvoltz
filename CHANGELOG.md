@@ -9,6 +9,9 @@ The first public version.
   `Split` (kinetic type).
 - **Transitions:** `Scenes` / `Scene` / `Cut` with push, whip, wipe, iris, shape, blob, zoomThrough,
   matchZoom, lightLeak, dip and crossfade. Magic Move (`Shared`) and shape morphing (`Morph`).
+- **Motion graphics:** `track`/`zoomTrack`/`vis`, `Typewriter` (with retyping takes), `Scramble`,
+  `Odometer`, `Cursor` + `cursorPath`, `DotField`, `MorphBox`, `Multiply`, `WordSwap`, `Camera2D` and the
+  `Glide` anti-jitter wrapper.
 - **Visual world:** the isometric kit and tech objects, the character rig with gestures and visemes,
   `Stick` and space scenery, and the film, print and duotone style packs.
 - **3D:** `Scene3D` with sub-frame motion blur, bloom, depth of field and tone mapping. Camera rigs,
@@ -26,3 +29,4 @@ The first public version.
 - **Claude Code skills:** `cuekitvoltz-setup`, `motion-director`, `voice-director` and `video-qa`,
   also installable as a plugin.
 - **Examples:** five showcases and fifteen boards.
+- **Fix:** bloom no longer darkens the page under a `<Scene3D background="transparent">`.

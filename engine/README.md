@@ -26,6 +26,7 @@ engine/run.sh cyber_car renders/neon/car --frames 0:191 --spp 24 --mp4          
 unit and warns when on battery (a laptop GPU is power-capped there, ~5x slower).
 Flags: `--frames a:b`, `--spp N`, `--w/--h`, `--bounces N`, `--preview`, `--debug 1|2|3` (normals / albedo / depth),
 `--fog <density>`, `--no-denoise`, `--procedural-car`. `NEON_NO_OPTIX=1` forces the software BVH.
+`NEON_CAM="px,py,pz,tx,ty,tz,vfov[,drift]"` overrides the night_alley camera (any `NEON_*` variable reaches the render).
 
 ## Files
 | File | What |
@@ -44,6 +45,7 @@ Flags: `--frames a:b`, `--spp N`, `--w/--h`, `--bounces N`, `--preview`, `--debu
 | `scenes/cyber_car.cpp` | neon avenue in rain, sports car, low tracking camera |
 | `scenes/night_alley.cpp` | wet back street: shophouses, signs, lanterns, vending machines, cables, a procedural tree |
 | `scenes/neon_alley.cpp`, `scenes/dusk_city.cpp` | more city moods |
+| `scenes/city_window.cpp` | an evening city from a high window: a background plate (homely warm windows, `p3 >= 100`) |
 | `tools/make_signs.py` | neon-tube text, backlit boards, vending fronts -> `assets/signs/*.png` |
 
 ## Assets and credits

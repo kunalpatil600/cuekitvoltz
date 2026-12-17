@@ -20,6 +20,7 @@ import { spring, Move, Scenes, Scene3D, voiceTrack } from 'cuekitvoltz';
 | `transitions/Scenes` | `Scenes`, `Scene`, `Cut`, `scenesLength`, `TransitionKind` | frame-driven scene timeline with cuts (sub-frame blur works through them) |
 | `transitions/kinds` | `push`, `whip`, `wipe`, `iris`, `shape`, `blob`, `zoomThrough`, `matchZoom`, `lightLeak`, `dip`, `crossfade` | the transition kinds |
 | `transitions/box`, `Shared` | `Box`, `boxTrack`, `lerpBox`, `Shared` | Magic Move: one element travelling between layouts |
+| `mograph` | `track`, `zoomTrack`, `vis`, `Typewriter`, `Scramble`, `Odometer`, `Cursor`, `cursorPath`, `DotField`, `MorphBox`, `Multiply`, `WordSwap`, `Camera2D`, `Glide` | motion-graphics primitives for launch films ([mograph.md](mograph.md)) |
 | `core/color` | `hexToRgb`, `mixColor`, `shade`, `withAlpha` | colour math for shading |
 | `world/iso` | `isoView`, `project`, `IsoScene`, `IsoGrid`, `IsoBox`, `IsoCylinder`, `IsoSphere`, `IsoShadow`, `IsoQuad`, `onFace`, `faceRect`, `IsoLink`, `isoRoute` | isometric scenes: light-shaded faces, painter's-order depth, routes with packets |
 | `world/iso/objects` | `Server`, `Database`, `Cloud`, `Laptop`, `Phone`, `Router`, `Gpu`, `IsoPerson`, `Platform`, `isoColors`, `useIsoColors` | ready-made tech objects with entrances (`rise`, `lift`) |

@@ -37,6 +37,25 @@ zoomThrough({ box }) matchZoom({ x, y }) lightLeak() dip() crossfade()
 <Morph paths={[a, b]} at={spring(...)} width={200} height={200} />   shapes.star(...)  blobPoints(...)
 ```
 
+## Motion graphics (mograph)
+
+```tsx
+track(v0, [[at, value, spring?], …], fps)        // a value retargeted many times, each change on its own spring (no jumps)
+zoomTrack(z0, keys, fps)                          // zoom interpolated in log space (even-feeling zooms)
+vis(f, fps, at, out?)                             // { opacity, blur, y, shown }: content enters on a spring, exits short and early
+<Typewriter text at cps={28} /> | <Typewriter takes={[{ at, text }, …]} />   // caret blinks 2.4 Hz idle; takes retype the slot (URL bars)
+<Scramble text="SHELVES SCANNED" at dur seed />   // glyphs cycle on twos then lock left→right (spec labels, "decipher")
+<Odometer value={tween(…)} final={4000} format={{ comma, prefix, suffix, decimals }} />   // rolling digits, carry-only roll, tabular
+const cur = cursorPath([{ at, x, y, click? }, …], fps); <Cursor path={cur} label="agent" color />   // bowed path, lean, trail, press, ripple
+cur.clickAt(i)                                    // the press frame of waypoint i: cue the UI response and the click SFX on it
+<DotField width height gap at speed origin mask={url} maskAt maskColor outside shimmer />   // halftone bloom; a mask image assembles a mark
+<MorphBox states={[{ at, x, y, w, h, r, bg, border, content, spring }, …]} ghost stretch={1} />   // one shape becomes every state
+<Multiply width height cols rows at cell={(i, hero) => …} heroScale zoomOut zoomOutAt />   // one item → a grid of hundreds
+<WordSwap words={[{ at, text, bg, color, type }, …]} size until />   // one huge word at a time, bg flips on the beat
+<Camera2D x={track(…)} y={…} zoom={zoomTrack(…)}>world in px</Camera2D>
+<Glide>slow-moving text</Glide>  or  transform: `scale(s) ${glide}`   // anti-jitter tilt: text under slow moves stops snapping to pixels
+```
+
 ## Isometric world
 
 ```tsx
@@ -74,6 +93,7 @@ VO.frames  VO.at('section' | 'anchor')  VO.word('Enter', nth)  VO.mouth  VO.vise
 ```tsx
 const cam = handheld(orbit({ target: [0, 1, 0], az, el, dist, fov, focus }), { amount: 0.5 });
 <Scene3D camera={cam} studio="warm" | "ember" | "product" | "spectrum" | "sunset" | "noir" | "clay"
+    | {{ hdri: staticFile('x_2k.hdr'), key: { at, color, power }, background: true, backgroundBlur: 0.3 }}
   background={{ top, bottom, glow, glowAt, glowSize }} | '#hex' | 'transparent'
   blur={{ samples: 8, shutter: 0.5 }} floor={0} shadow={0.5}
   post={{ bloom: { strength, radius, threshold }, dof: { aperture, focus, maxBlur }, aberration, vignette, exposure }}>
@@ -82,6 +102,8 @@ const cam = handheld(orbit({ target: [0, 1, 0], az, el, dist, fov, focus }), { a
   <Text3D font={staticFile('fonts/Geist-ExtraBold.ttf')} text={[{ text: 'cue' }, { text: 'kit', font: serif, material }]}
     size={1} depth={0.3} bevel={0.02} glyph={(i, n) => ({ position, rotation, scale, visible })} />
   <Extrude3D d={svgPath} size={1} depth={0.2} />
+  <Model3D src={staticFile('3d/<id>/<slug>/<slug>_1k.gltf')} fit={0.7} anchor="bottom" position rotation scale clip="Walk" onReady={(root) => …} />
+  <DepthPhoto src={photo} depth={depthMap} height={2} amount={0.3} curve={1} />   // with studio={false} floor={false}; camera at photoDistance(h, fov)
   <Laptop3D rig={mac} finish="silver" | "space" | "midnight" | "sky" | materialParams screen glow />
   <Phone3D rig={phone} finish=… />
 </Scene3D>

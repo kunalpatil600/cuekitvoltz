@@ -23,7 +23,7 @@ status=$(cat /sys/class/power_supply/BAT*/status 2>/dev/null | head -1); status=
 [ "$status" = Discharging ] && echo "[run] on battery: the GPU is power-capped, expect ~5x slower frames"
 mkdir -p "$out"
 systemd-run --user --unit="cue-neon-$scene-$$" --wait --collect -q -p MemoryMax=2900M -p MemorySwapMax=0 -p OOMScoreAdjust=900 \
-  --working-directory="$PWD" -E PATH="$PATH" -E HOME="$HOME" \
+  --working-directory="$PWD" -E PATH="$PATH" -E HOME="$HOME" $(env | grep -o '^NEON_[A-Z_]*' | sed 's/^/-E /') \
   bash -c "engine/build/neon-$scene --out '$out' ${args[*]:-} > '$out/log.txt' 2>&1" || { tr '\r' '\n' < "$out/log.txt" | tail -5; exit 1; }
 tr '\r' '\n' < "$out/log.txt" | grep -v '^  sample' | tail -3
 if [ $png = 1 ]; then
